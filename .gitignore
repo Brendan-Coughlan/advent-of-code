@@ -1,0 +1,19 @@
+# Advent of Code inputs
+**/input.txt
+**/example.txt
+
+# Python
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Development tools
+**/.pytest_cache/
+**/.ruff_cache/
+
+# Secrets
+**/.env
