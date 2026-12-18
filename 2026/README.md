@@ -1,12 +1,12 @@
 # Advent of Code 2026
 
-**Progress: 0/50 stars**
+**Progress: 2/50 stars**
 
 ## Problems
 | Day | Problem | Part 1 | Part 2 | Solution |
 |-----|---------|--------|--------|---------|
-| 01 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ☆ | ☆ | - |
-| 02 | - | ☆ | ☆ | - |
+| 01 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ | - |
+| 02 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ☆ | ☆ | - |
 | 03 | - | ☆ | ☆ | - |
 | 04 | - | ☆ | ☆ | - |
 | 05 | - | ☆ | ☆ | - |
