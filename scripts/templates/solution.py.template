@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def parse_input(raw: str):
-    return raw.strip()
+    return raw.strip().splitlines()
 
 
 def part1(data):
