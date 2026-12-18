@@ -19,7 +19,7 @@ The goal of this repository is to complete every year's Advent of Code challenge
 | 2023 | 0/50 | - |
 | 2024 | 0/50 | - |
 | 2025 | 0/24 | - |
-| 2026 | 3/24 | [solutions](2026/README.md) |
+| 2026 | 4/24 | [solutions](2026/README.md) |
 
 ## Resources
 [Advent of Code](https://adventofcode.com/)
