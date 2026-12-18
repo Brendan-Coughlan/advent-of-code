@@ -87,6 +87,7 @@ def update_problem_name(year: int, day: int, name: str) -> None:
         if line.startswith(f"| {day:02d} |"):
             columns = [column.strip() for column in line.split("|")]
             columns[2] = f"[{name}](https://adventofcode.com/{year}/day/{day})"
+            columns[5] = f"[solution]({year}/day{day:02d}/solution.py)"
             year_lines[i] = " | ".join(columns).strip()
             break
 
