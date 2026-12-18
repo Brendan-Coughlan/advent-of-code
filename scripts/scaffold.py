@@ -1,15 +1,15 @@
 import argparse
 from pathlib import Path
 from string import Template
-
+from datetime import date
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 TEMPLATE_PATH = ROOT_DIR / "scripts" / "templates" / "solution.py.template"
 
 
 def validate_date(year: int, day: int) -> None:
-    if year < 2015:
-        raise ValueError("Year must be 2015 or later.")
+    if year < 2015 or year > date.today().year:
+        raise ValueError(f"Year must be between 2015 and {date.today().year}")
 
     max_day = 25 if year < 2025 else 12
 

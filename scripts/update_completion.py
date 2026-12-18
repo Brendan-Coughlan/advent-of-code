@@ -1,4 +1,5 @@
 import argparse
+from email import parser
 import re
 from pathlib import Path
 from datetime import date
@@ -8,82 +9,107 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 ROOT_README = ROOT_DIR / "README.md"
 
 
-def populate_all_completion_scores() -> None:
-    for year in range(2015, date.today().year + 1):
-        YEAR_README = ROOT_DIR / str(year) / "README.md"
+def validate_input(year: int, day: int, part: int) -> None:
+    if year < 2015 or year > date.today().year:
+        raise ValueError(f"Year must be between 2015 and {date.today().year}")
 
-        if not YEAR_README.is_file():
+    max_day = 25 if year < 2025 else 12
+
+    if not 1 <= day <= max_day:
+        raise ValueError(f"Day must be between 1 and {max_day} for {year}.")
+    
+    if part not in (1, 2):
+        raise ValueError("Part must be 1 or 2")
+
+
+def populate_completion_score() -> None:
+    root_content = ROOT_README.read_text(encoding="utf-8")
+    root_lines = root_content.splitlines()
+
+    for year in range(2015, date.today().year + 1):
+        year_readme = ROOT_DIR / str(year) / "README.md"
+
+        if not year_readme.is_file():
             continue
 
-        content = YEAR_README.read_text(encoding="utf-8")
-        lines = content.splitlines()
+        year_content = year_readme.read_text(encoding="utf-8")
+        year_lines = year_content.splitlines()
 
-        completed_count = content.count("| ⭐ |")
+        completed_count = len(re.findall(r"(?<=\|) ⭐ (?=\|)", year_content))
 
-        for i in range(len(lines)):
-            if "Progress: " in lines[i]:
-                lines[i] = re.sub(r"\d+(?=/)", str(completed_count), lines[i], count=1)
+        for i, line in enumerate(year_lines):
+            if "Progress: " in line:
+                year_lines[i] = re.sub(r"\d+(?=/)", str(completed_count), line, count=1)
+        
+        year_content = "\n".join(year_lines).strip() + "\n"
+        year_readme.write_text(year_content, encoding="utf-8")
 
-        content = "\n".join(lines).strip()
-        YEAR_README.write_text(content, encoding="utf-8")
+        for i, line in enumerate(root_lines):
+            if line.startswith(f"| {year} |"):
+                root_lines[i] = re.sub(r"\d+(?=/)", str(completed_count), line, count=1)
+                break
 
-        replace_completion_score(year, completed_count)
-
-def replace_completion_score(year: int, new_number: int) -> None:
-    content = ROOT_README.read_text(encoding="utf-8")
-
-    lines = content.splitlines()
-
-    for i in range(len(lines)):
-        if lines[i].startswith(f"| {str(year)} |"):
-            lines[i] = re.sub(r"\d+(?=/)", str(new_number), lines[i], count=1)
-
-    content = "\n".join(lines)
-
-    ROOT_README.write_text(content, encoding="utf-8")
+    root_content = "\n".join(root_lines).strip() + "\n"
+    ROOT_README.write_text(root_content, encoding="utf-8")
 
 
-def update_completion(year: int, day: int, part: int):
-    YEAR_README = ROOT_DIR / str(year) / "README.md"
+def update_completion(year: int, day: int, part: int, undo: bool = False) -> None:
+    year_readme = ROOT_DIR / str(year) / "README.md"
 
-    if not YEAR_README.is_file():
+    if not year_readme.is_file():
         raise FileNotFoundError(f"README for year {year} not found.")
 
-    content = YEAR_README.read_text(encoding="utf-8")
+    year_content = year_readme.read_text(encoding="utf-8")
+    year_lines = year_content.splitlines()
 
-    lines = content.splitlines()
+    for i, line in enumerate(year_lines):
+        if line.startswith(f"| {day:02d} |"):
+            columns = [column.strip() for column in line.split("|")]
+            columns[part + 2] = "⭐" if not undo else "☆"
+            year_lines[i] = " | ".join(columns).strip()
+            break
+        else:
+            raise ValueError(f"Day {day} not found in README for year {year}.")
 
-    for i in range(len(lines)):
-        if lines[i].startswith(f"| {day:02d} |"):
-            columns = lines[i].replace(" ", "").split("|")
-            if part == 1:
-                columns[3] = "⭐"
-            elif part == 2:
-                columns[4] = "⭐"
-            lines[i] = " | ".join(columns).strip()
-
-    content = "\n".join(lines)
-    YEAR_README.write_text(content, encoding="utf-8")
+    year_content = "\n".join(year_lines).strip() + "\n"
+    year_readme.write_text(year_content, encoding="utf-8")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Update README_TEST.md with new star counts.")
+    parser = argparse.ArgumentParser(description="Update README.md with new star counts.")
     
     parser.add_argument("--year", type=int, help="Year of the challenge")
     parser.add_argument("--day", type=int, help="Day of the challenge")
     parser.add_argument("--part", type=int, choices=[1, 2], help="Part of the challenge")
 
     parser.add_argument("--populate", action="store_true", help="Populate all completion scores")
+    parser.add_argument("--undo", action="store_true", help="Undo a star for the specified part")
     
     args = parser.parse_args()
 
-    if args.populate:
-        populate_all_completion_scores()
+    has_any = any(arg is not None for arg in (args.year, args.day, args.part))
 
-    if args.year and args.day and args.part:
-        update_completion(args.year, args.day, args.part)
-        populate_all_completion_scores()
+    has_all = all(arg is not None for arg in (args.year, args.day, args.part))
 
+    if has_any and not has_all:
+        parser.error("--year, --day, and --part must be provided together.")
+
+    if args.undo and not has_all:
+        parser.error("--undo requires --year, --day, and --part.")
+
+    if not args.populate and not has_all:
+        parser.error("No action specified.")
+
+    try:
+        if has_all:
+            validate_input(args.year, args.day, args.part)
+            update_completion(args.year, args.day, args.part, undo=args.undo)
+
+        if args.populate or has_all:
+            populate_completion_score()
+
+    except (ValueError, FileNotFoundError) as e:
+        parser.error(str(e))
 
 if __name__ == "__main__":
     main()
