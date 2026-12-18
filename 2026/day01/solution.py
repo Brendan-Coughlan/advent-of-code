@@ -24,7 +24,20 @@ def part1(data):
     return value
 
 def part2(data):
-    raise NotImplementedError
+    # Get the frequency of each id in the data
+    frequency_list = {}
+    for id in data:
+        frequency_list[int(id)] = frequency_list.get(int(id), 0) + 1
+
+    # Get the three least frequent ids in the data
+    least_frequent_ids = sorted(frequency_list, key=frequency_list.get, reverse=True)[-3:]
+
+    # Get the product of the least frequent ids
+    value = 1
+    for id in least_frequent_ids:
+        value *= id
+
+    return value
 
 
 def main() -> None:
