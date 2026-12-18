@@ -66,6 +66,7 @@ def update_completion(year: int, day: int, part: int, undo: bool = False) -> Non
         if line.startswith(f"| {day:02d} |"):
             columns = [column.strip() for column in line.split("|")]
             columns[part + 2] = "⭐" if not undo else "☆"
+            columns[5] = f"[solution]({year}/day{day:02d}/solution.py)"
             year_lines[i] = " | ".join(columns).strip()
             break
 
