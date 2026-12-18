@@ -23,3 +23,6 @@ The goal of this repository is to complete every year's Advent of Code challenge
 
 ## Resources
 [Advent of Code](https://adventofcode.com/)
+
+# License
+This project is licensed under the terms of the MIT license.
