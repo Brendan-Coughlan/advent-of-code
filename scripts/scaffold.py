@@ -48,8 +48,8 @@ def main() -> None:
         description="Create a new Advent of Code solution."
     )
 
-    parser.add_argument("year", type=int, help="Puzzle year")
-    parser.add_argument("day", type=int, help="Puzzle day")
+    parser.add_argument("-y", "--year", type=int, help="Puzzle year")
+    parser.add_argument("-d", "--day", type=int, help="Puzzle day")
 
     args = parser.parse_args()
 
